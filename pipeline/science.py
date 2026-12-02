@@ -52,7 +52,7 @@ def load_science_data(files: list[Path]) -> ScienceSeries:
     length = len(files)
     mids, deltas, counts = [], [], []
     with mp.Pool(processes=min(mp.cpu_count(), length)) as pool:
-        for mid, delta, count in pool.imap(_load_science_data_helper, files, chunksize=1):
+        for i, (mid, delta, count) in enumerate(pool.imap(_load_science_data_helper, files, chunksize=20)):
             mids.append(mid[0])
             deltas.append(delta[0])
             counts.append(count[0])
@@ -70,7 +70,7 @@ def load_science_data(files: list[Path]) -> ScienceSeries:
     return {
         "time_mids": Time(mids),
         "time_deltas": np.concatenate(deltas),
-        "counts": out,
+        "counts": out << u.ct,
     }
 
 
