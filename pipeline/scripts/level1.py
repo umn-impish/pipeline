@@ -48,7 +48,7 @@ def main():
         "-c",
         "--compression",
         default="zlib",
-        help="compression for the asdf file, passed to asdf.AsdfFile.writeto",
+        help="compression for the asdf file, passed to asdf.AsdfFile.write_to",
         type=str,
         required=False,
     )
