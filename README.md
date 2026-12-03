@@ -30,10 +30,11 @@ There are some handy tools included in the installation:
 - `lvl1` converts level 0 data into level 1 data
 
 
-# Rough outline of data levels
+# Rough outline of data levels*
 ---
 | Level 0              | Level 1                     | Level 2                              |
 |----------------------|-----------------------------|--------------------------------------|
 | Raw data from IMPISH | Intermittent data product   | Science-ready data                   |
 | Many small files     | One file per day            | Applied detector calibration         |
 |                      | Spectra grouped with T data | Adjusted for IMPISH lat/lon/altitude |
+***subject to change**

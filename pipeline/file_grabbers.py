@@ -12,11 +12,11 @@ def _get_files(directory: Path, glob: str) -> list[Path]:
     """Get files from the directory matching the provided glob."""
     if not directory.exists():
         raise ValueError(f"Provided input directory does not exist: {directory}")
-    files = sorted(list(directory.glob(glob)))
+    files = sorted(directory.glob(glob))
     print(f"file search in {directory.resolve()}:\n\tglob: {glob}")
     print(f"\tfound {len(files)} files")
     if not files:
-        raise ValueError(f"No matching files found in directory")
+        raise ValueError(f"No matching files found in directory {directory}")
     print(f"first file: {files[0]}\nlast file:  {files[-1]}")
 
     return files
