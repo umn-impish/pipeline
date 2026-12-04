@@ -38,3 +38,4 @@ yaff = { git = "https://github.com/settwi/yaff" }
 doysort = "pipeline.scripts:doy_sort.main"
 getdoy = "pipeline.scripts:get_doy.main"
 lvl1 = "pipeline.scripts:level1.main"
+lvl2 = "pipeline.scripts:level2.main"
