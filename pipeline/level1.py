@@ -10,8 +10,8 @@ import asdf
 import astropy.units as u
 import numpy as np
 from astropy.time import Time
-from scipy.sparse import csr_array
 
+from .common_level_functions import load_sparse_counts
 from .spectrogram import QuadSpectrogram, SparseDetArray
 
 
@@ -41,21 +41,6 @@ def filter_by_time(data: asdf.AsdfFile, start: Time, end: Time):
         slc = _get_time_slice(data[block_key][time_key], start, end)
         for dataset_key in data[block_key].keys():
             data[block_key][dataset_key] = data[block_key][dataset_key][slc]
-
-
-def load_sparse_counts(af: asdf.AsdfFile) -> SparseDetArray:
-    """Load csr_arrays for level1 data."""
-    counts = {}
-    for det in range(4):
-        counts[det] = csr_array(
-            (
-                af["science"][det]["counts"],
-                af["science"][det]["indices"],
-                af["science"][det]["indptr"],
-            ),
-            shape=tuple(af["science"][det]["shape"]),
-        )
-    return counts
 
 
 @dataclass
