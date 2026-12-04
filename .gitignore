@@ -17,4 +17,5 @@ science/
 temperatures/
 test/
 *.asdf
-!gain*.asdf
+!cal.asdf
+!gain.asdf
