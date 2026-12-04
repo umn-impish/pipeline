@@ -30,7 +30,9 @@ def get_science_files(year: int, doy: int, hour: int, directory: Path) -> list[P
     )
 
 
-def get_temperature_files(year: int, doy: int, hour: int, directory: Path) -> list[Path]:
+def get_temperature_files(
+    year: int, doy: int, hour: int, directory: Path
+) -> list[Path]:
     """Get all temperature files from the specified day."""
     return _get_files(
         directory=directory,
