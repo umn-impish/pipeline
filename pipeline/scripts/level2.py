@@ -116,7 +116,7 @@ def main():
             outdir.mkdir()
         filename = str(file.name).replace("level1", "level2")
         outpath = outdir / filename
-        write_asdf(tree["temperatures"], tree["science"], filename, args.compression)
+        write_asdf(tree["temperatures"], tree["science"], outpath, args.compression)
         print(f"wrote level 2 data to {outpath}")
 
 
