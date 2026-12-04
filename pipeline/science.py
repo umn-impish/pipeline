@@ -49,10 +49,13 @@ def load_science_data(files: list[Path]) -> ScienceSeries:
         progress_bar.pprint(
             i, length, prefix="Loading science data:", suffix="Complete"
         )
+
     length = len(files)
     mids, deltas, counts = [], [], []
     with mp.Pool(processes=min(mp.cpu_count(), length)) as pool:
-        for i, (mid, delta, count) in enumerate(pool.imap(_load_science_data_helper, files, chunksize=20)):
+        for i, (mid, delta, count) in enumerate(
+            pool.imap(_load_science_data_helper, files, chunksize=20)
+        ):
             mids.append(mid[0])
             deltas.append(delta[0])
             counts.append(count[0])
