@@ -9,20 +9,9 @@ import asdf
 import astropy.units as u
 import numpy as np
 from astropy.time import Time
-from scipy.sparse import csr_array
 
+from .common_level_functions import load_sparse_counts
 from .spectrogram import QuadSpectrogram, SparseDetArray
-
-
-def load_sparse_counts(af: asdf.AsdfFile) -> SparseDetArray:
-    """Load csr_arrays for level1 data."""
-    counts = {}
-    for det in range(4):
-        counts[det] = csr_array(
-            (af[det]["counts"], af[det]["indices"], af[det]["indptr"]),
-            shape=tuple(af[det]["shape"]),
-        )
-    return counts
 
 
 @dataclass
@@ -64,7 +53,7 @@ class Level2:
 
     @property
     def _time_edges(self) -> Time:
-        return self.af["time_edges"]
+        return self.af["science"]["time_edges"]
 
     @property
     def energy_edges(self) -> u.Quantity:
@@ -75,11 +64,15 @@ class Level2:
 
     @property
     def _energy_edges(self) -> u.Quantity:
-        return self.af["energy_edges"]
+        return self.af["science"]["energy_edges"]
+
+    @property
+    def science_temperatures(self) -> u.Quantity:
+        return self.af["science"]["avg_temps"]
 
     @property
     def temperatures(self) -> u.Quantity:
-        return self.af["temperatures"]
+        return self.af["temperatures"]["temperatures"]
 
     def rebin(
         self, xscale: int, yscale: int
