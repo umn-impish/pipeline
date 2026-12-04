@@ -1,5 +1,5 @@
 """
-A collection of usful functions for handling level conversion and filtering.
+A collection of useful functions for handling level conversion and filtering.
 """
 
 from collections.abc import Iterable
