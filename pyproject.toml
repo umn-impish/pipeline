@@ -12,21 +12,27 @@ dependencies = [
     "lz4>=4.4.5",
     "matplotlib>=3.11.1",
     "numpy>=2.5.2",
+    "yaff",
 ]
 
 [tool.setuptools]
 packages = [
+    "calibration",
     "pipeline",
 ]
 
 [dependency-groups]
 dev = [
+    "bokeh>=3.10.2",
     "ipykernel>=7.3.0",
+    "pyqt6>=6.12.0",
     "ruff>=0.16.5",
+    "scikit-image>=0.26.0",
 ]
 
 [tool.uv.sources]
 impisc = { git = "https://github.com/umn-impish/impisc.git" }
+yaff = { git = "https://github.com/settwi/yaff" }
 
 [project.scripts]
 getdoy = "pipeline.scripts:get_doy.main"
