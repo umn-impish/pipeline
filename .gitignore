@@ -12,7 +12,9 @@ wheels/
 plotting/
 
 # Data
+data/
 science/
 temperatures/
 test/
 *.asdf
+!gain*.asdf
