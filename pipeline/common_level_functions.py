@@ -61,7 +61,7 @@ def write_asdf(
     file_name: str | Path,
     compression: str,
 ):
-    """Write the level 1 data to an ASDF file."""
+    """Write the level-N data to an ASDF file."""
     tree = {"temperatures": temps_data, "science": science_data}
     af = asdf.AsdfFile(tree=tree)
     af.write_to(fd=file_name, all_array_compression=compression)
@@ -69,6 +69,7 @@ def write_asdf(
 
 
 def make_csr_tree(arr: csr_array) -> dict:
+    """Makes a dictionary for saving the CSR (sparse) matrix data to ASDF."""
     return {
         "sparse_format": "CSR",
         "shape": list(arr.shape),
