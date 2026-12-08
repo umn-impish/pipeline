@@ -12,7 +12,6 @@ dependencies = [
     "lz4>=4.4.5",
     "matplotlib>=3.11.1",
     "numpy>=2.5.2",
-    "yaff",
 ]
 
 [tool.setuptools]
@@ -32,7 +31,6 @@ dev = [
 
 [tool.uv.sources]
 impisc = { git = "https://github.com/umn-impish/impisc.git" }
-yaff = { git = "https://github.com/settwi/yaff" }
 
 [project.scripts]
 doysort = "pipeline.scripts:doy_sort.main"

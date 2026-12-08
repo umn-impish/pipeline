@@ -39,9 +39,8 @@ def filter_by_time(data: asdf.AsdfFile, start: Time, end: Time):
         if block_key not in data:
             continue
         slc = _get_time_slice(data[block_key][time_key], start, end)
-        for dataset_key in data[block_key].keys():
+        for dataset_key in list(data[block_key].keys()):
             data[block_key][dataset_key] = data[block_key][dataset_key][slc]
-
 
 @dataclass
 class Level1:
@@ -52,10 +51,17 @@ class Level1:
         self.af = asdf.open(self.file)
         if self.time_filter is not None:
             filter_by_time(self.af, *self.time_filter)
-        self._adc_edges = np.arange(0, 1001, 1)
+        adc_edges = np.arange(0, 1001, 1)
         self.spectrogram = QuadSpectrogram(
-            self._counts, self._time_edges, self._adc_edges
+            load_sparse_counts(self.af),
+            self._build_time_edges(),
+            adc_edges,
         )
+
+    def _build_time_edges(self) -> Time:
+        left = self.time_mids - self.time_deltas / 2
+        right_edge = left[-1] + self.time_deltas[-1]
+        return np.concatenate((left, np.array([right_edge])))
 
     @property
     def xscale(self) -> int:
@@ -67,33 +73,15 @@ class Level1:
 
     @property
     def counts(self) -> SparseDetArray:
-        if self.xscale != 1 or self.yscale != 1:
-            return self.spectrogram.counts
-        else:
-            return self._counts
-
-    @property
-    def _counts(self) -> SparseDetArray:
-        """Reconstruct the csr_array objects from the asdf file."""
-        return load_sparse_counts(self.af)
+        return self.spectrogram.counts
 
     @property
     def time_edges(self) -> Time:
-        if self.xscale != 1:
-            return self.spectrogram.time_edges
-        else:
-            return self._time_edges
+        return self.spectrogram.time_edges
 
     @property
-    def _time_edges(self) -> Time:
-        left = self.time_mids - self.time_deltas / 2
-        bins = np.concatenate((left, np.array([left[-1] + self.time_deltas[0]])))
-
-        return bins
-
-    @property
-    def adc_edges(self) -> np.ndarray:
-        return np.linspace(0, 1000, 1000 // self.yscale + 1)
+    def adc_edges(self) -> u.Quantity | np.ndarray:
+        return self.spectrogram.yedges
 
     @property
     def time_mids(self) -> u.Quantity:
@@ -106,9 +94,9 @@ class Level1:
     @property
     def temperatures(self) -> u.Quantity:
         """Replace LYSO temperatures with DET3 temperatures."""
-        temperatures = self.af["temperatures"]["temperatures"].T
-        temperatures[0, :] = temperatures[3, :]
-        return temperatures
+        temps = np.array(self.af["temperatures"]["temperatures"].T, copy=True)
+        temps[0, :] = temps[3, :]
+        return temps
 
     @property
     def temperature_times(self) -> u.Quantity:
@@ -120,5 +108,9 @@ class Level1:
         """Rebin the spectra."""
         return self.spectrogram.rebin(xscale, yscale)
 
+    def close(self) -> None:
+        if hasattr(self, "af") and self.af is not None:
+            self.af.close()
+
     def __del__(self):
-        self.af.close()
+        self.close()
