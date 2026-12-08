@@ -67,7 +67,7 @@ class Level1:
     @property
     def temperatures(self) -> u.Quantity:
         """Replace LYSO temperatures with DET3 temperatures."""
-        temps = np.array(self.af["temperatures"]["temperatures"].T, copy=True)
+        temps = np.array(self.af["temperatures"]["temperatures"].T, copy=True) * self.af["temperatures"]["temperatures"].unit
         temps[0, :] = temps[3, :]
         return temps
 
