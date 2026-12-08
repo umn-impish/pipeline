@@ -11,36 +11,9 @@ import astropy.units as u
 import numpy as np
 from astropy.time import Time
 
-from .common_level_functions import load_sparse_counts
+from .common_level_functions import load_sparse_counts, filter_by_time
 from .spectrogram import QuadSpectrogram, SparseDetArray
 
-
-def _get_time_slice(
-    time_array: Iterable[Time], start: Time, end: Time
-) -> slice[int, int]:
-    """Computes a slice object for monotonically increasing time data."""
-    t_vals = time_array.mjd if hasattr(time_array, "mjd") else time_array
-    s_val = start.mjd if hasattr(start, "mjd") else start
-    e_val = end.mjd if hasattr(end, "mjd") else end
-
-    idx_start = np.searchsorted(t_vals, s_val, side="left")
-    idx_end = np.searchsorted(t_vals, e_val, side="right")
-
-    return slice(idx_start, idx_end)
-
-
-def filter_by_time(data: asdf.AsdfFile, start: Time, end: Time):
-    """Filters the provided ASDF data structure by time."""
-    targets = [
-        ("temperatures", "times"),
-        ("science", "time_mids"),
-    ]
-    for block_key, time_key in targets:
-        if block_key not in data:
-            continue
-        slc = _get_time_slice(data[block_key][time_key], start, end)
-        for dataset_key in list(data[block_key].keys()):
-            data[block_key][dataset_key] = data[block_key][dataset_key][slc]
 
 @dataclass
 class Level1:
