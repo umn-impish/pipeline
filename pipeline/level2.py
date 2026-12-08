@@ -10,16 +10,19 @@ import astropy.units as u
 import numpy as np
 from astropy.time import Time
 
-from .common_level_functions import load_sparse_counts
+from .common_level_functions import load_sparse_counts, filter_by_time
 from .spectrogram import QuadSpectrogram, SparseDetArray
 
 
 @dataclass
-class Level2:
+class  Level2:
     file: Path
+    time_filter: tuple[Time, Time] | None = None
 
     def __post_init__(self):
         self.af = asdf.open(self.file)
+        if self.time_filter is not None:
+            filter_by_time(self.af, *self.time_filter)
         self.spectrogram = QuadSpectrogram(
             self._counts, self._time_edges, self._energy_edges
         )

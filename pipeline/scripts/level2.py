@@ -20,6 +20,9 @@ LEVEL2_FILE_FORMAT = "impish-{year:04}-{doy:03}-{hour:02}-level2.asdf"
 
 
 def rebinning_bar(i: int, length: int):
+    """Progress bar indicating the number of detector that have
+    been rebinned to level2.
+    """
     progress_bar.pprint(i, length, prefix="Rebinning detectors:", suffix="Complete")
 
 
@@ -82,7 +85,7 @@ def main():
 
         # energy_bin_width = 0.5  # keV
         # common_bins = np.arange(0, 300, energy_bin_width)
-        common_bins = np.linspace(0, round(energy_edges.max()), 1000)
+        common_bins = np.linspace(0, 400, 1001)
 
         sparse_rebinned = {}
         for det in range(4):
@@ -104,6 +107,8 @@ def main():
                 "time_edges": lvl1.time_edges[time_mask],
                 "energy_edges": common_bins * u.keV,
                 "average_temperatures": avg_temps,
+                "time_mids": lvl1.time_mids,
+                "time_deltas": lvl1.time_deltas,
             },
             "temperatures": {
                 "temperatures": lvl1.temperatures,
