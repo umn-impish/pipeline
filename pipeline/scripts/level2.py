@@ -98,19 +98,16 @@ def main():
                 edges = energy_edges[det, time_ind, :]
                 counts = dense_det[time_ind]
                 det_rebinned.append(rebin_histogram_cdf(edges, counts, common_bins))
-            sparse_rebinned[det] = make_csr_tree(csr_array(det_rebinned, dtype=COUNTS_DTYPE))
+            sparse_rebinned[det] = make_csr_tree(csr_array(det_rebinned, dtype=np.float64))
             del dense_det, det_rebinned
-
-        print(avg_temps.shape, lvl1.time_edges[time_mask].shape)
 
         tree = {
             "science": {
                 **sparse_rebinned,
-                "time_edges": lvl1.time_edges[time_mask],
                 "energy_edges": common_bins * u.keV,
                 "average_temperatures": avg_temps,
-                "time_mids": lvl1.time_mids,
-                "time_deltas": lvl1.time_deltas,
+                "time_mids": lvl1.time_mids[time_mask[:-1]],
+                "time_deltas": lvl1.time_deltas[time_mask[:-1]],
             },
             "temperatures": {
                 "temperatures": lvl1.temperatures,

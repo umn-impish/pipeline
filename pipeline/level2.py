@@ -24,7 +24,10 @@ class Level2:
         if self.time_filter is not None:
             filter_by_time(self.af, *self.time_filter)
         self.spectrogram = QuadSpectrogram(
-            self._counts, self._time_edges, self._energy_edges
+            self._counts,
+            self.af["science"]["time_mids"],
+            self.af["science"]["time_deltas"],
+            self._energy_edges
         )
 
     @property
@@ -48,17 +51,6 @@ class Level2:
         return load_sparse_counts(self.af)
 
     @property
-    def time_edges(self) -> Time:
-        if self.xscale != 1:
-            return self.spectrogram.time_edges
-        else:
-            return self._time_edges
-
-    @property
-    def _time_edges(self) -> Time:
-        return self.af["science"]["time_edges"]
-
-    @property
     def energy_edges(self) -> u.Quantity:
         if self.xscale != 1:
             return self.spectrogram.yedges
@@ -68,6 +60,18 @@ class Level2:
     @property
     def _energy_edges(self) -> u.Quantity:
         return self.af["science"]["energy_edges"]
+
+    @property
+    def time_edges(self) -> Time:
+        return self.spectrogram.time_edges
+
+    @property
+    def time_mids(self) -> Time:
+        return self.spectrogram.time_mids
+
+    @property
+    def time_deltas(self) -> u.Quantity:
+        return self.spectrogram.time_deltas
 
     @property
     def science_temperatures(self) -> u.Quantity:

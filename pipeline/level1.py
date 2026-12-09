@@ -26,14 +26,10 @@ class Level1:
         adc_edges = np.arange(0, 1001, 1)
         self.spectrogram = QuadSpectrogram(
             load_sparse_counts(self.af),
-            self._build_time_edges(),
+            self.af["science"]["time_mids"],
+            self.af["science"]["time_deltas"],
             adc_edges,
         )
-
-    def _build_time_edges(self) -> Time:
-        left = self.time_mids - self.time_deltas / 2
-        right_edge = left[-1] + self.time_deltas[-1]
-        return np.concatenate((left, np.array([right_edge])))
 
     @property
     def xscale(self) -> int:
@@ -48,20 +44,20 @@ class Level1:
         return self.spectrogram.counts
 
     @property
-    def time_edges(self) -> Time:
-        return self.spectrogram.time_edges
-
-    @property
     def adc_edges(self) -> u.Quantity | np.ndarray:
         return self.spectrogram.yedges
 
     @property
-    def time_mids(self) -> u.Quantity:
-        return self.af["science"]["time_mids"]
+    def time_edges(self) -> Time:
+        return self.spectrogram.time_edges
+
+    @property
+    def time_mids(self) -> Time:
+        return self.spectrogram.time_mids
 
     @property
     def time_deltas(self) -> u.Quantity:
-        return self.af["science"]["time_deltas"]
+        return self.spectrogram.time_deltas
 
     @property
     def temperatures(self) -> u.Quantity:

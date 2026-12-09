@@ -8,10 +8,11 @@ SparseDetArray = dict[int, csr_array]
 
 class QuadSpectrogram:
     def __init__(
-        self, counts: SparseDetArray, time_edges: Time, yedges: u.Quantity | np.ndarray
+        self, counts: SparseDetArray, time_mids: Time, time_deltas: u.Quantity, yedges: u.Quantity | np.ndarray
     ):
         self._counts = counts
-        self._time_edges = time_edges
+        self._time_mids = time_mids
+        self._time_deltas = time_deltas
         self._yedges = yedges
         self._xscale: int = 1
         self._yscale: int = 1
@@ -30,18 +31,32 @@ class QuadSpectrogram:
         return self._rebinned_counts
 
     @property
-    def time_edges(self) -> Time:
+    def time_mids(self) -> Time:
         if self._xscale == 1:
-            return self._time_edges
-        time_edges = self._time_edges[:: self._xscale]
-        if time_edges.shape[0] == self._rebinned_counts[0].shape[0]:
-            time_edges = np.concatenate(
-                (
-                    time_edges,
-                    np.array([time_edges[-1] + (time_edges[1] - time_edges[0])]),
-                )
-            )
-        return time_edges
+            return self._time_mids.copy()
+        # Chop off the extra bins that don't divide evenly by xscale
+        offset = self._time_mids.size % self._xscale + 1
+        starts = self._time_mids[: -offset: self._xscale] - self._time_deltas[: -offset: self._xscale] / 2
+
+        return starts + self.time_deltas / 2
+
+    @property
+    def time_deltas(self) -> u.Quantity:
+        if self._xscale == 1:
+            return self._time_deltas.copy()
+        # Chop off the extra bins that don't divide evenly by xscale
+        offset = self._time_mids.size % self._xscale + 1
+        return np.add.reduceat(
+            self._time_deltas[:-offset],
+            np.arange(0, self._time_deltas.size - offset, self._xscale),
+        )
+
+    @property
+    def time_edges(self) -> Time:
+        left = self.time_mids - self.time_deltas / 2
+        right_edge = left[-1] + self.time_deltas[-1]
+
+        return np.concatenate((left, np.array([right_edge])))
 
     @property
     def yedges(self) -> u.Quantity | np.ndarray:
@@ -54,7 +69,7 @@ class QuadSpectrogram:
         self, xscale: int, yscale: int
     ) -> tuple[SparseDetArray, Time, u.Quantity | np.ndarray]:
         """Rebin the spectra along time (xscale) and the y-axis (yscale)."""
-        max_x = len(self._time_edges) - 1
+        max_x = len(self._time_mids)
         max_y = len(self._yedges) - 1
         if not (1 <= xscale <= max_x):
             raise ValueError(f"xscale must be between 1 and {max_x}, got {xscale}.")
@@ -112,7 +127,7 @@ class QuadSpectrogram:
         n_used = n_new * self._xscale
         indptr = np.arange(0, n_used + 1, self._xscale)
         indices = np.arange(n_used)
-        data = np.ones(n_used, dtype=np.int64)
+        data = np.ones(n_used, dtype=np.uint32)  # TODO: read from __init__, move dtype def to pipeline/__init__?
         return csr_array((data, indices, indptr), shape=(n_new, n_used)), n_used
 
     def _y_rebin_matrix(self) -> csr_array:
