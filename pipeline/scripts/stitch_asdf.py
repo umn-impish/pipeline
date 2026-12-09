@@ -21,8 +21,8 @@ LEVEL_FILE_FORMAT = "impish-{date}-level{level}.asdf"
 
 def main():
     parser = argparse.ArgumentParser(
-        description="",
-        epilog="Example of use: python",
+        description="Combines the provided level1/2 files into a single file.",
+        epilog="Example of use: python stitch_asdf.py impish-2026-336-*-level1.asdf",
     )
     _ = parser.add_argument(
         "files", type=str, nargs="+", help="asdf files to stitch into one"
