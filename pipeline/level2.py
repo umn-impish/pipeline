@@ -10,12 +10,12 @@ import astropy.units as u
 import numpy as np
 from astropy.time import Time
 
-from .common_level_functions import load_sparse_counts, filter_by_time
+from .common_level_functions import filter_by_time, load_sparse_counts
 from .spectrogram import QuadSpectrogram, SparseDetArray
 
 
 @dataclass
-class  Level2:
+class Level2:
     file: Path
     time_filter: tuple[Time, Time] | None = None
 

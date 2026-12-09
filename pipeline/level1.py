@@ -2,7 +2,6 @@
 Level1 data loader.
 """
 
-from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -11,7 +10,7 @@ import astropy.units as u
 import numpy as np
 from astropy.time import Time
 
-from .common_level_functions import load_sparse_counts, filter_by_time
+from .common_level_functions import filter_by_time, load_sparse_counts
 from .spectrogram import QuadSpectrogram, SparseDetArray
 
 
@@ -67,7 +66,10 @@ class Level1:
     @property
     def temperatures(self) -> u.Quantity:
         """Replace LYSO temperatures with DET3 temperatures."""
-        temps = np.array(self.af["temperatures"]["temperatures"].T, copy=True) * self.af["temperatures"]["temperatures"].unit
+        temps = (
+            np.array(self.af["temperatures"]["temperatures"].T, copy=True)
+            * self.af["temperatures"]["temperatures"].unit
+        )
         temps[0, :] = temps[3, :]
         return temps
 
