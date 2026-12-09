@@ -33,7 +33,12 @@ class QuadSpectrogram:
     def time_edges(self) -> Time:
         if self._xscale == 1:
             return self._time_edges
-        return self._time_edges[:: self._xscale]
+        time_edges = self._time_edges[:: self._xscale]
+        if time_edges.shape[0] == self._rebinned_counts[0].shape[0]:
+            time_edges = np.concatenate(
+                (time_edges, np.array([time_edges[-1] + (time_edges[1] - time_edges[0])]))
+            )
+        return time_edges
 
     @property
     def yedges(self) -> u.Quantity | np.ndarray:
