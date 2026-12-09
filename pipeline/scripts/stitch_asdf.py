@@ -27,11 +27,7 @@ def main():
     _ = parser.add_argument(
         "files", type=str, nargs="+", help="asdf files to stitch into one"
     )
-    _ = parser.add_argument(
-        "-l", "--level", type=int, nargs="+", help="asdf files to stitch into one"
-    )
     args = parser.parse_args()
-
     files = sorted(Path(f) for f in args.files)
     first = parse(LEVEL_FILE_FORMAT, str(files[0].name))
     last = parse(LEVEL_FILE_FORMAT, str(files[-1].name))
