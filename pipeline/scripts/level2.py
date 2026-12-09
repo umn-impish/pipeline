@@ -90,9 +90,9 @@ def main():
         common_bins = np.linspace(0, 400, 1001)
 
         sparse_rebinned = {}
+        rebinning_bar(0, 4)
         for det in range(4):
-            rebinning_bar(det + 1, 4)
-            dense_det = lvl1.counts[det].todense()
+            dense_det = lvl1.counts[det].todense()[time_mask[:-1]]
             det_rebinned = []
             for time_ind in range(energy_edges.shape[1] - 1):
                 edges = energy_edges[det, time_ind, :]
@@ -100,6 +100,7 @@ def main():
                 det_rebinned.append(rebin_histogram_cdf(edges, counts, common_bins))
             sparse_rebinned[det] = make_csr_tree(csr_array(det_rebinned, dtype=np.float64))
             del dense_det, det_rebinned
+            rebinning_bar(det + 1, 4)
 
         tree = {
             "science": {
