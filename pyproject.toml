@@ -12,6 +12,7 @@ dependencies = [
     "lz4>=4.4.5",
     "matplotlib>=3.11.1",
     "numpy>=2.5.2",
+    "parse>=1.22.4",
 ]
 
 [tool.setuptools]
@@ -37,3 +38,4 @@ doysort = "pipeline.scripts:doy_sort.main"
 getdoy = "pipeline.scripts:get_doy.main"
 lvl1 = "pipeline.scripts:level1.main"
 lvl2 = "pipeline.scripts:level2.main"
+lvlstitch = "pipeline.scripts:stitch_asdf.main"
