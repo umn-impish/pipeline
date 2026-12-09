@@ -16,6 +16,8 @@ from pipeline import progress_bar
 from pipeline.common_level_functions import make_csr_tree, write_asdf
 from pipeline.level1 import Level1
 
+from . import COUNTS_DTYPE
+
 LEVEL2_FILE_FORMAT = "impish-{year:04}-{doy:03}-{hour:02}-level2.asdf"
 
 
@@ -96,7 +98,7 @@ def main():
                 edges = energy_edges[det, time_ind, :]
                 counts = dense_det[time_ind]
                 det_rebinned.append(rebin_histogram_cdf(edges, counts, common_bins))
-            sparse_rebinned[det] = make_csr_tree(csr_array(det_rebinned))
+        sparse_rebinned[det] = make_csr_tree(csr_array(det_rebinned, dtype=COUNTS_DTYPE))
             del dense_det, det_rebinned
 
         print(avg_temps.shape, lvl1.time_edges[time_mask].shape)
