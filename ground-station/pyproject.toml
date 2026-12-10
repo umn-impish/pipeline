@@ -1,0 +1,13 @@
+[project]
+name = "ground-station"
+version = "0.1.0"
+description = "Ground station tools for managing and viewing IMPISH pipeline data"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "bokeh>=3.10.2",
+    "pipeline",
+]
+
+[tool.uv.sources]
+pipeline = { workspace = true }
