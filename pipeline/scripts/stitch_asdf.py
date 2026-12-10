@@ -16,75 +16,55 @@ SUPPORTED_LEVELS = {
 LEVEL_FILE_FORMAT = "impish-{date}-level{level}.asdf"
 
 
+# TODO: add check to make sure all files are the same level?
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Combines the provided level1/2 files into a single file.",
         epilog="Example of use: python stitch_asdf.py impish-2026-336-*-level1.asdf",
     )
-    parser.add_argument("files", type=str, nargs="+", help="asdf files to stitch into one")
+    _ = parser.add_argument(
+        "files", type=str, nargs="+", help="asdf files to stitch into one"
+    )
     args = parser.parse_args()
-
-    files = sorted(Path(file) for file in args.files)
-    if len(files) < 2:
-        parser.error("Must provide at least two asdf files to stitch together")
-
-    file_info = [parse(LEVEL_FILE_FORMAT, file.name) for file in files]
-    if any(info is None for info in file_info):
-        parser.error(f"All filenames must match {LEVEL_FILE_FORMAT!r}")
-
-    levels = {int(info["level"]) for info in file_info}
-    if len(levels) != 1:
-        parser.error("All files must be from the same data level")
-
-    data_level = levels.pop()
+    files = sorted(Path(f) for f in args.files)
+    first = parse(LEVEL_FILE_FORMAT, str(files[0].name))
+    last = parse(LEVEL_FILE_FORMAT, str(files[-1].name))
+    data_level = int(first["level"])
     try:
-        loader = SUPPORTED_LEVELS[data_level]
+        Loader = SUPPORTED_LEVELS[data_level]
     except KeyError:
-        parser.error(f"Level {data_level} file stitching is not supported")
-
+        print(f"Level {data_level} file stitching is not supported!")
     print("stitching the following files:")
     for file in files:
         print(f"\t{file}")
+    if len(files) == 1:
+        raise ValueError("Must provide at least two asdf files to stitch together")
 
-    loaded_data = []
-    tree_parts = {"science": {}, "temperatures": {}}
-    count_parts = {detector: [] for detector in range(4)}
+    tree = {"science": {}, "temperatures": {}}
+    combined = {d: [] for d in range(4)}
+    for file in files:
+        data = Loader(file)
+        for key in tree:
+            for k, i in data.af[key].items():
+                if k in range(4) or k == "energy_edges":
+                    continue
+                if k not in tree[key]:
+                    tree[key][k] = [i]
+                else:
+                    tree[key][k].append(i)
+        for d in range(4):
+            combined[d].append(data.counts[d])
+    stitched = {d: make_csr_tree(vstack(l)) for d, l in combined.items()}
+    for key in tree:
+        for k, i in tree[key].items():
+            tree[key][k] = np.concatenate(i, axis=-1)
+    tree["science"] = {**stitched, "energy_edges": data.energy_edges, **tree["science"]}
 
-    try:
-        for file in files:
-            data = loader(file)
-            loaded_data.append(data)
-
-            for block_name, block_parts in tree_parts.items():
-                for key, values in data.af[block_name].items():
-                    if key in (0, 1, 2, 3, "energy_edges"):
-                        continue
-                    block_parts.setdefault(key, []).append(values)
-
-            for detector in count_parts:
-                count_parts[detector].append(data.counts[detector])
-
-        science = {
-            detector: make_csr_tree(vstack(parts, format="csr"))
-            for detector, parts in count_parts.items()
-        }
-        for block_parts in tree_parts.values():
-            for key, parts in block_parts.items():
-                block_parts[key] = np.concatenate(parts, axis=-1)
-
-        science["energy_edges"] = loaded_data[-1].energy_edges
-        science.update(tree_parts["science"])
-        temperatures = tree_parts["temperatures"]
-
-        first, last = file_info[0], file_info[-1]
-        merged_name = (
-            f"impish-{first['date']}-{last['date']}-level{data_level}.asdf"
-        )
-        write_asdf(temperatures, science, merged_name, compression="zlib")
-        print(f"wrote merged file to {merged_name}")
-    finally:
-        for data in loaded_data:
-            data.af.close()
+    merged_name = f"impish-{first['date']}-{last['date']}-level{first['level']}.asdf"
+    write_asdf(tree["temperatures"], tree["science"], merged_name, compression="zlib")
+    print(f"wrote merged file to {merged_name}")
 
 
 if __name__ == "__main__":
