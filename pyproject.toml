@@ -13,10 +13,6 @@ dependencies = [
     "matplotlib>=3.11.1",
     "numpy>=2.5.2",
     "parse>=1.22.4",
-<<<<<<< Updated upstream
-=======
-    "yaff",
->>>>>>> Stashed changes
 ]
 
 [tool.setuptools]
