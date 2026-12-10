@@ -72,7 +72,11 @@ def main():
             for key, parts in block_parts.items():
                 block_parts[key] = np.concatenate(parts, axis=-1)
 
-        science["energy_edges"] = loaded_data[-1].energy_edges
+        match data_level:
+            case 1:
+                science["adc_edges"] = loaded_data[-1].adc_edges
+            case 2:
+                science["energy_edges"] = loaded_data[-1].energy_edges
         science.update(tree_parts["science"])
         temperatures = tree_parts["temperatures"]
 
