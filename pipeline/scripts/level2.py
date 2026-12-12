@@ -63,19 +63,15 @@ def main():
         lvl1.rebin(xscale=args.xscale, yscale=1)
 
         time_bound = Time((lvl1.temperature_times[0], lvl1.temperature_times[-1]))
-        time_mask = (lvl1.time_edges > time_bound[0]) & (
-            lvl1.time_edges < time_bound[-1]
-        )
-        inds = (
-            np.digitize(lvl1.time_edges[time_mask].unix, lvl1.temperature_times.unix)
-            - 1
-        )
+        time_mids = lvl1.time_mids
+        time_mask = (time_mids > time_bound[0]) & (time_mids < time_bound[1])
+        inds = np.digitize(time_mids[time_mask].unix, lvl1.temperature_times.unix) - 1
         inds[inds == -1] = 0
         avg_temps = np.round(
             (lvl1.temperatures[:, inds] + lvl1.temperatures[:, inds - 1]) / 2, 2
         )
         print(
-            f"trimming spectra from {len(lvl1.time_edges)} time bins down to {np.sum(time_mask)} bins"
+            f"trimming spectra from {len(time_mids)} time bins down to {np.sum(time_mask)} bins"
         )
 
         gain_inds = np.digitize(avg_temps, gain.temperature_edges) - 1
@@ -85,14 +81,11 @@ def main():
         de = energies[..., 1:2] - energies[..., 0:1]  # shape: (4, num_times, 1)
         energy_edges = np.concatenate([energies, energies[..., -1:] + de], axis=-1)
 
-        # energy_bin_width = 0.5  # keV
-        # common_bins = np.arange(0, 300, energy_bin_width)
         common_bins = np.linspace(0, 400, 1001)
-
         sparse_rebinned = {}
         rebinning_bar(0, 4)
         for det in range(4):
-            dense_det = lvl1.counts[det].todense()[time_mask[:-1]]
+            dense_det = lvl1.counts[det].todense()[time_mask]
             det_rebinned = []
             for time_ind in range(energy_edges.shape[1] - 1):
                 edges = energy_edges[det, time_ind, :]
@@ -107,8 +100,8 @@ def main():
                 **sparse_rebinned,
                 "energy_edges": common_bins * u.keV,
                 "average_temperatures": avg_temps,
-                "time_mids": lvl1.time_mids[time_mask[:-1]],
-                "time_deltas": lvl1.time_deltas[time_mask[:-1]],
+                "time_mids": time_mids[time_mask],
+                "time_deltas": lvl1.time_deltas[time_mask],
             },
             "temperatures": {
                 "temperatures": lvl1.temperatures,
