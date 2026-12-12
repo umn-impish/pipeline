@@ -12,13 +12,16 @@ dependencies = [
     "lz4>=4.4.5",
     "matplotlib>=3.11.1",
     "numpy>=2.5.2",
-    "yaff",
+    "parse>=1.22.4",
+    "pyqtgraph>=0.14.0",
+    "pyside6>=6.12.1",
 ]
 
 [tool.setuptools]
 packages = [
     "calibration",
     "pipeline",
+    "spectrogram_inspector",
 ]
 
 [dependency-groups]
@@ -44,3 +47,6 @@ members = [
 doysort = "pipeline.scripts:doy_sort.main"
 getdoy = "pipeline.scripts:get_doy.main"
 lvl1 = "pipeline.scripts:level1.main"
+lvl2 = "pipeline.scripts:level2.main"
+lvlstitch = "pipeline.scripts:stitch_asdf.main"
+spec_inspector = "spectrogram_inspector.__main__:main"
