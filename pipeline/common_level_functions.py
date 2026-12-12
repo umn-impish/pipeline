@@ -6,6 +6,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 import asdf
+import numpy as np
 from astropy.time import Time
 from scipy.sparse import csr_array
 
@@ -37,22 +38,34 @@ def filter_by_time(data: asdf.AsdfFile, start: Time, end: Time):
             continue
         slc = _get_time_slice(data[block_key][time_key], start, end)
         for dataset_key in data[block_key].keys():
-            data[block_key][dataset_key] = data[block_key][dataset_key][slc]
+            if isinstance(data[block_key][dataset_key], dict):
+                array = build_csr(data[block_key][dataset_key]).todense()
+                csr = csr_array(array[slc])
+                data[block_key][dataset_key] = make_csr_tree(csr)
+            else:
+                if "energy" in dataset_key:
+                    continue
+                data[block_key][dataset_key] = data[block_key][dataset_key][slc]
 
 
 def load_sparse_counts(af: asdf.AsdfFile) -> SparseDetArray:
     """Load csr_arrays for level1 data."""
     counts = {}
     for det in range(4):
-        counts[det] = csr_array(
-            (
-                af["science"][det]["counts"],
-                af["science"][det]["indices"],
-                af["science"][det]["indptr"],
-            ),
-            shape=tuple(af["science"][det]["shape"]),
-        )
+        counts[det] = build_csr(af["science"][det])
     return counts
+
+
+def build_csr(csr_tree: dict) -> csr_array:
+    """Use the csr tree (from make_csr_tree) to make a csr_array."""
+    return csr_array(
+        (
+            csr_tree["counts"],
+            csr_tree["indices"],
+            csr_tree["indptr"],
+        ),
+        shape=tuple(csr_tree["shape"]),
+    )
 
 
 def write_asdf(

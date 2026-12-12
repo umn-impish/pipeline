@@ -10,6 +10,8 @@ from scipy.sparse import csr_array
 from pipeline import file_grabbers, science, temperatures
 from pipeline.common_level_functions import make_csr_tree, write_asdf
 
+from . import COUNTS_DTYPE
+
 LEVEL1_FILE_FORMAT = "impish-{year:04}-{doy:03}-{hour:02}-level1.asdf"
 
 
@@ -68,7 +70,9 @@ def main():
         "time_mids": science_data["time_mids"],
         "time_deltas": science_data["time_deltas"],
         **{
-            d: make_csr_tree(csr_array(science_data["counts"][:, d, :].value))
+            d: make_csr_tree(
+                csr_array(science_data["counts"][:, d, :].value, dtype=COUNTS_DTYPE)
+            )
             for d in range(4)
         },
     }

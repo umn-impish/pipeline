@@ -65,7 +65,7 @@ def _load_files(files: list[Path], which: list[str]) -> TemperatureSeries:
 
     return {
         "times": np.concatenate(times),
-        "temperatures": np.vstack(temperatures),
+        "temperatures": np.vstack(temperatures).T,
     }
 
 

@@ -9,6 +9,8 @@ axes.titlesize      : 8
 axes.linewidth      : 0.8
 axes.grid           : False
 
+date.converter      : concise
+
 grid.color          : "#000000"
 
 lines.linewidth     : 1
