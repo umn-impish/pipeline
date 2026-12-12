@@ -34,6 +34,12 @@ dev = [
 impisc = { git = "https://github.com/umn-impish/impisc.git" }
 yaff = { git = "https://github.com/settwi/yaff" }
 
+[tool.uv.workspace]
+members = [
+    "ground-station",
+    ".",
+]
+
 [project.scripts]
 doysort = "pipeline.scripts:doy_sort.main"
 getdoy = "pipeline.scripts:get_doy.main"
