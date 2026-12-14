@@ -1,0 +1,5 @@
+#!/bin/bash
+# Print the current UTC day-of-year (DOY) with the year
+# Intended to be used with doy-data
+
+date -u "+%j %Y" | tr -d '\n'

@@ -1,0 +1,4 @@
+#!/bin/bash
+# Print the current UTC day-of-year (DOY)
+
+date -u +%j | tr -d '\n'
