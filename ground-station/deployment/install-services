@@ -1,0 +1,33 @@
+#!/bin/bash
+# Install systemd services and enable them
+
+processes=$(ls ../processes/*)
+for p in $processes; do
+    echo $p
+    # sudo cp --preserve=mode $p "/usr/local/bin/"
+done
+
+services=$(ls ../services/*.service)
+for s in $services; do
+    echo $s
+    # sudo cp --preserve=mode $s "/etc/systemd/system"
+done
+
+timers=$(ls ../services/*.timer)
+for t in $timers; do
+    echo $t
+    # sudo cp --preserve=mode $t "/etc/systemd/system"
+done
+
+# sudo systemctl daemon-reload
+enableme=$(cat ./services-to-enable.txt)
+for name in $enableme; do
+    echo "enabling $name"
+    # sudo systemctl enable "$name"
+    # sudo systemctl restart "$name"
+done
+enableme=$(cat ./timers-to-enable.txt)
+for name in $enableme; do
+    echo "enabling $name"
+    # sudo systemctl enable --now "$name"
+done

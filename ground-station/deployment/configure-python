@@ -1,0 +1,11 @@
+#!/bin/bash
+
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Just create a venv inside of the deployment directory... for now
+rm -rf .venv
+uv venv
+source .venv/bin/activate
+
+cd ..
+uv pip install .
