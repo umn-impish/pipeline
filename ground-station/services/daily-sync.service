@@ -1,0 +1,6 @@
+[Unit]
+Description=Daily IMPISH data sync
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/doydata
