@@ -5,10 +5,10 @@
 
 set -euo pipefail
 
-read -r doy year <<< doy-with-year
+read -r doy year <<< $(doy-with-year)
 doy=$((doy-1))  # We want the previous day
 
-base="impish-$doy"
+base="/home/grimpish/data/impish-$doy"
 mkdir -p "$base/science"
 mkdir -p "$base/health"
 mkdir -p "$base/debug"
