@@ -3,5 +3,5 @@
 scripts=$(ls ../scripts)
 for s in $scripts; do
     echo $s
-    # sudo cp --preserve=mode "../processes/$s" "/usr/local/bin"
+    sudo cp --preserve=mode "../scripts/$s" "/usr/local/bin"
 done
