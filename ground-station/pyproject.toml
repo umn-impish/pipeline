@@ -11,3 +11,6 @@ dependencies = [
 
 [tool.uv.sources]
 pipeline = { workspace = true }
+
+[tool.setuptools]
+packages = []
