@@ -18,6 +18,7 @@ rsync --info=progress2 -ah impish:/data/science/science_$year-$doy-*.bz2 .
 
 cd ../health
 rsync --info=progress2 -ah impish:/data/health/impish_temperatures_$year-$doy-*.xz .
+rsync --info=progress2 -ah impish:/data/health/impish_health_$year-$doy-*.xz .
 
 cd ../debug
 rsync --info=progress2 -ah impish:/data/debug/debug-waveform_$year-$doy-*.bz2 .
