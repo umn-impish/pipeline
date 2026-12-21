@@ -3,6 +3,7 @@
 # This script will be called once a day to download the
 # data files from IMPISH to the ground station
 
+LIMIT=100  # kiloBYTES per second
 set -euo pipefail
 
 read -r doy year <<< $(doy-with-year)
@@ -14,11 +15,11 @@ mkdir -p "$base/health"
 mkdir -p "$base/debug"
 
 cd "$base/science"
-rsync --info=progress2 -ah impish:/data/science/science_$year-$doy-*.bz2 .
+rsync --info=progress2 -ah --bwlimit=$LIMIT impish:/data/science/science_$year-$doy-*.bz2 .
 
 cd ../health
-rsync --info=progress2 -ah impish:/data/health/impish_temperatures_$year-$doy-*.xz .
-rsync --info=progress2 -ah impish:/data/health/impish_health_$year-$doy-*.xz .
+rsync --info=progress2 -ah --bwlimit=$LIMIT impish:/data/health/impish_temperatures_$year-$doy-*.xz .
+rsync --info=progress2 -ah --bwlimit=$LIMIT impish:/data/health/impish_health_$year-$doy-*.xz .
 
 cd ../debug
-rsync --info=progress2 -ah impish:/data/debug/debug-waveform_$year-$doy-*.bz2 .
+rsync --info=progress2 -ah --bwlimit=$LIMIT impish:/data/debug/debug-waveform_$year-$doy-*.bz2 .
