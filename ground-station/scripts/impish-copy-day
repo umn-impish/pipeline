@@ -1,24 +1,31 @@
 #!/bin/bash
-# Download data from IMPISH for a specific day-of-year (DOY)
-# This script will be called once a day to download the
-# data files from IMPISH to the ground station
+# Download data from IMPISH for a specific year ($1), day of year ($2)
+# into a base directory ($3)
 
-LIMIT=100  # kiloBYTES per second
 set -euo pipefail
 
-read -r doy year <<< $(doy-with-year)
-doy=$((doy-1))  # We want the previous day
+if [[ $# -ne 3 ]]; then
+    echo "Usage: $0 <year> <DOY> <basedir>"
+    exit 1
+fi
 
-base="/home/grimpish/data/impish-$doy"
+year="$1"
+doy="$2"
+base="$3/impish-$2"
+
 mkdir -p "$base/science"
 mkdir -p "$base/health"
 mkdir -p "$base/debug"
 
+LIMIT=100  # kiloBYTES per second
+echo "Downlink science"
 cd "$base/science"
 rsync --info=progress2 -ah --bwlimit=$LIMIT impish:/data/science/science_$year-$doy-*.bz2 .
 
-cd ../health
+echo "Downlink health"
+cd "$base/health"
 rsync --info=progress2 -ah --bwlimit=$LIMIT impish:/data/health/impish_*_$year-$doy-*.xz .
 
-cd ../debug
+echo "Downlink debug"
+cd "$base/debug"
 rsync --info=progress2 -ah --bwlimit=$LIMIT impish:/data/debug/debug-waveform_$year-$doy-*.bz2 .
